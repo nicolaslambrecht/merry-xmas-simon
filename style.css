@@ -245,7 +245,15 @@ main {
     0 0 70px rgba(233, 196, 106, .18),
     inset 0 1px 0 rgba(255, 255, 255, .14);
 }
-.back { transform: rotateY(180deg); }
+.front { transform: translateZ(1px); }
+.back { transform: rotateY(180deg) translateZ(1px); }
+
+/* iOS Safari ignores backface-visibility in some 3D setups (the front then shows
+   through mirrored), so also swap the faces by hand halfway through the flip. */
+.front { visibility: visible; transition: visibility 0s linear .32s; }
+.back { visibility: hidden; transition: visibility 0s linear .32s; }
+.card.flipped .front { visibility: hidden; }
+.card.flipped .back { visibility: visible; }
 
 .pattern {
   position: absolute; inset: 0; pointer-events: none;
