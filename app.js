@@ -373,6 +373,19 @@
     el.classList.add('done');
   }
 
+  // Two-half flip: turn edge-on, swap faces, turn back. Works the same in every browser.
+  async function flipCard() {
+    cardEl.style.transition = 'transform .32s cubic-bezier(.55, 0, 1, .45)';
+    cardEl.style.transform = 'rotateY(90deg)';
+    await wait(330);
+    cardEl.classList.add('flipped');
+    cardEl.style.transition = 'none';
+    cardEl.style.transform = 'rotateY(-90deg)';
+    void cardEl.offsetWidth;
+    cardEl.style.transition = 'transform 1s cubic-bezier(.2, 1.5, .4, 1)';
+    cardEl.style.transform = 'rotateY(0deg)';
+  }
+
   let giftCode = '';
   async function unlocked(gift) {
     giftCode = String(gift.code || '');
@@ -389,7 +402,7 @@
     nextRocket = 0;
 
     await wait(350);
-    cardEl.classList.add('flipped');
+    flipCard();
 
     const amt = parseAmount(gift.amount);
     if (amt !== null) {
