@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#05060b">
+  <title>Merry Christmas 🎄</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <svg class="forest" id="forest" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="baubles" aria-hidden="true">
+    <span class="bauble red" style="--x:4%;--len:120px;--d:-1s"></span>
+    <span class="bauble gold" style="--x:12%;--len:70px;--d:-2.5s;--s:26px"></span>
+    <span class="bauble green" style="--x:86%;--len:80px;--d:-0.5s;--s:28px"></span>
+    <span class="bauble red" style="--x:94%;--len:135px;--d:-3s"></span>
+  </div>
+  <svg class="lights" id="lights" aria-hidden="true"></svg>
+  <div class="rays" id="rays" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <main>
+    <!-- 1. Intro -->
+    <section id="intro" class="scene intro">
+      <div class="star" aria-hidden="true">★</div>
+      <h1 class="title" id="title"></h1>
+      <p class="subtitle" id="subtitle"></p>
+    </section>
+
+    <!-- 2. The present -->
+    <section id="gift" class="scene gift hidden">
+      <button class="present" id="present" type="button" aria-label="Open your present">
+        <span class="lid"><span class="bow"></span></span>
+        <span class="base"></span>
+      </button>
+      <p class="hint" id="tapHint">tap the present</p>
+    </section>
+
+    <!-- 3. The gift card -->
+    <section id="reveal" class="scene reveal hidden">
+      <div class="card-wrap" id="cardWrap">
+        <div class="tilt" id="tilt">
+          <div class="card" id="card">
+            <div class="face front">
+              <div class="pattern"></div>
+              <div class="flake-mark">❄</div>
+              <div class="ribbon-corner"><span></span></div>
+              <svg class="holly" viewBox="0 0 64 44" aria-hidden="true"><use href="#holly"/></svg>
+              <div class="sheen"></div>
+              <div class="row">
+                <div>
+                  <span class="brand">ACE</span>
+                  <span class="tag">MEN STORE · MECHELEN</span>
+                </div>
+              </div>
+              <div class="chip"></div>
+              <div class="row bottom">
+                <div class="owner">
+                  <small>Gift card for</small>
+                  <strong id="cardName">you</strong>
+                </div>
+                <span class="value" id="frontValue">€ ???</span>
+              </div>
+            </div>
+            <div class="face back">
+              <div class="pattern"></div>
+              <div class="sheen"></div>
+              <div class="back-top">
+                <span class="brand small">ACE</span>
+                <span class="amount" id="amount">€0</span>
+              </div>
+              <div class="code-box">
+                <small>Your code</small>
+                <div class="code" id="code">••••-••••-••••</div>
+              </div>
+              <small class="redeem">Enter this code at checkout on acemen.store</small>
+              <svg class="holly small" viewBox="0 0 64 44" aria-hidden="true"><use href="#holly"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="unlock" id="unlock" autocomplete="off">
+        <label for="secret">Santa locked it 🔒 What's the secret word?</label>
+        <div class="field">
+          <input id="secret" name="secret" type="password" placeholder="secret word…" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+          <button type="submit" id="unlockBtn" class="btn red">Unlock</button>
+        </div>
+        <p class="hint-text" id="hintText"></p>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+
+      <div class="details hidden" id="details">
+        <p class="message" id="message"></p>
+        <div class="actions">
+          <button type="button" class="btn gold" id="copyBtn">Copy code</button>
+          <a class="btn ghost" href="https://acemen.store" target="_blank" rel="noopener noreferrer">Go shopping →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- holly sprig, reused on the card -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="holly" viewBox="0 0 64 44">
+      <path d="M32 26 C27 22 24 16 18 14 C17 17 13 17 11 15 C11 19 7 20 4 19 C6 23 4 26 1 27 C6 29 10 32 14 31 C14 34 17 37 20 36 C21 32 27 29 32 26 Z" fill="#1f7a3f"/>
+      <path d="M32 26 C37 22 40 16 46 14 C47 17 51 17 53 15 C53 19 57 20 60 19 C58 23 60 26 63 27 C58 29 54 32 50 31 C50 34 47 37 44 36 C43 32 37 29 32 26 Z" fill="#2a9d5c"/>
+      <path d="M32 26 L6 24 M32 26 L58 24" stroke="#0e4a24" stroke-width="1" fill="none"/>
+      <circle cx="28" cy="27" r="5" fill="#d62839"/>
+      <circle cx="36" cy="27" r="5" fill="#e63946"/>
+      <circle cx="32" cy="20" r="5" fill="#c1121f"/>
+      <circle cx="30.5" cy="18.5" r="1.4" fill="#fff" opacity=".7"/>
+      <circle cx="26.5" cy="25.5" r="1.4" fill="#fff" opacity=".6"/>
+      <circle cx="34.5" cy="25.5" r="1.4" fill="#fff" opacity=".6"/>
+    </symbol>
+  </svg>
+
+  <script src="payload.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

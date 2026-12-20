@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gift encryptor (run locally)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; background: #0b0d14; color: #eee; }
+    h1 { font-size: 1.4rem; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input, textarea { width: 100%; padding: .6rem; margin-top: .3rem; border-radius: 8px; border: 1px solid #444; background: #151824; color: #eee; font: inherit; }
+    textarea { min-height: 90px; }
+    button { margin-top: 1.2rem; padding: .7rem 1.2rem; border-radius: 8px; border: 0; background: #e9c46a; font-weight: 700; cursor: pointer; }
+    .note { background: #1d2233; padding: .8rem 1rem; border-radius: 8px; font-size: .9rem; line-height: 1.5; }
+    #out { font-family: ui-monospace, monospace; font-size: .8rem; min-height: 140px; }
+    #status { margin-top: .8rem; }
+    .ok { color: #8fe28f; } .bad { color: #ff8f8f; }
+  </style>
+</head>
+<body>
+  <h1>🎁 Gift encryptor</h1>
+  <p class="note">
+    Everything happens in your browser; nothing is sent anywhere. The result is a new
+    <code>payload.js</code> that only unlocks with your secret word.
+    <b>Don't commit anything you type here.</b> Only commit the generated <code>payload.js</code>.
+  </p>
+
+  <form id="f">
+    <label>Gift card code
+      <input id="code" required autocomplete="off" spellcheck="false" placeholder="e.g. ABCD-EFGH-1234">
+    </label>
+    <label>Amount (optional, e.g. 100)
+      <input id="amount" autocomplete="off" placeholder="100">
+    </label>
+    <label>Personal message (optional)
+      <textarea id="message" placeholder="Merry Christmas! Treat yourself to something nice at ACE."></textarea>
+    </label>
+    <label>From (optional)
+      <input id="from" autocomplete="off" placeholder="Your name">
+    </label>
+    <label>Secret word / phrase (case and extra spaces are ignored)
+      <input id="pass" type="text" required autocomplete="off" spellcheck="false" placeholder="three random words is ideal">
+    </label>
+    <button type="submit">Encrypt</button>
+  </form>
+
+  <label>Generated payload.js
+    <textarea id="out" readonly></textarea>
+  </label>
+  <button id="dl" type="button" disabled>Download payload.js</button>
+  <p id="status"></p>
+
+  <script>
+    const ITER = 600000;
+    const normalise = (s) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    const b64e = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+    async function deriveKey(pass, salt) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalise(pass)), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const status = (t, cls) => { $('status').textContent = t; $('status').className = cls || ''; };
+
+    if (!window.crypto || !crypto.subtle) {
+      status('Web Crypto is unavailable here. Open this page via http://localhost (see README).', 'bad');
+    }
+
+    $('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = $('pass').value;
+      if (normalise(pass).length < 8) { status('Use a longer secret (8+ characters, ideally several words).', 'bad'); return; }
+      const gift = {
+        code: $('code').value.trim(),
+        amount: $('amount').value.trim(),
+        message: $('message').value.trim(),
+        from: $('from').value.trim(),
+      };
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(pass, salt);
+      const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(gift)));
+      const payload = { v: 1, iter: ITER, salt: b64e(salt), iv: b64e(iv), data: b64e(data) };
+
+      // self-test: decrypt again
+      const key2 = await deriveKey(pass, b64d(payload.salt));
+      const back = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(payload.iv) }, key2, b64d(payload.data))));
+      if (back.code !== gift.code) { status('Self-test failed, please try again.', 'bad'); return; }
+
+      $('out').value =
+        '// Encrypted gift. Safe to commit: it only opens with the secret word.\n' +
+        'window.GIFT_PAYLOAD = ' + JSON.stringify(payload) + ';\n';
+      $('dl').disabled = false;
+      status('Done ✓ Self-test passed. Replace payload.js in the repo with this.', 'ok');
+    });
+
+    $('dl').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([$('out').value], { type: 'text/javascript' }));
+      a.download = 'payload.js';
+      a.click();
+    });
+  </script>
+</body>
+</html>
