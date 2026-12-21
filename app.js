@@ -508,5 +508,8 @@
 
   // ---------- go ----------
   const introDone = buildTitle();
-  setTimeout(() => $('#gift').classList.remove('hidden'), introDone + 200);
+  // introDone = when the last subtitle word starts fading in (+700ms to finish),
+  // then give a few seconds to read it before the present drops in.
+  const READ_PAUSE = 2000;
+  setTimeout(() => $('#gift').classList.remove('hidden'), introDone + 700 + READ_PAUSE);
 })();
