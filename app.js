@@ -7,7 +7,7 @@
     title: 'Merry Christmas, Simon',
     subtitle: "Santa heard you've been very good this year…",
     // Shown under the password box. Make it something only he will get.
-    hint: 'Hint: check the box I came in 🎅',
+    hint: 'Hint: check the card 🎅',
   };
   // ==========================================
 
